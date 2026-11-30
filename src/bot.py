@@ -125,7 +125,7 @@ client = interactions.Client(
     logger=Init.logger_config(),
     voice_state_cache=interactions.utils.NullCache(),
 )
-prefixed_setup(client, default_prefix="$")
+prefixed_setup(client)
 hybrid_setup(client)
 counted: bool = False
 """For stopping `GUILD_JOIN` spam on `STARTUP`"""
