@@ -352,15 +352,23 @@ class PKMCommand(interactions.Extension):
         if _msg.content is None:
             return
 
-        mention = re.search(rf"<@!?{self.client.user.id}>", _msg.content)
-        if mention is None:
+        content: str = _msg.content
+        mention = re.search(rf"<@!?{self.client.user.id}>", content)
+        prefix = content.startswith("$")
+        if mention is None and not prefix:
             return
 
-        msg = (
-            _msg.content[mention.end() :].strip().lower()
-            if mention.start() == 0
-            else ""
-        )
+        if prefix:
+            msg = content[1:].strip().lower()
+        elif mention is not None:
+            msg = (
+                content[mention.end():].strip().lower()
+                if mention.start() == 0
+                else ""
+            )
+        else:
+            return
+
         cmd, _, name = msg.partition(" ")
         name = name.strip()
         img = None
@@ -379,6 +387,9 @@ class PKMCommand(interactions.Extension):
             return
 
         if msg and self.client.prefixed.get_command(cmd):
+            return
+
+        if prefix:
             return
 
         embed = interactions.Embed(

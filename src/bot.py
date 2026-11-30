@@ -16,7 +16,10 @@ import interactions
 import interactions.models as models
 from beanie import init_beanie
 from interactions.ext.hybrid_commands import setup as hybrid_setup
-from interactions.ext.prefixed_commands import setup as prefixed_setup
+from interactions.ext.prefixed_commands import (
+    setup as prefixed_setup,
+    when_mentioned_or,
+)
 from pymongo import AsyncMongoClient
 from pymongo.server_api import ServerApi
 
@@ -125,7 +128,7 @@ client = interactions.Client(
     logger=Init.logger_config(),
     voice_state_cache=interactions.utils.NullCache(),
 )
-prefixed_setup(client)
+prefixed_setup(client, generate_prefixes=when_mentioned_or("$"))
 hybrid_setup(client)
 counted: bool = False
 """For stopping `GUILD_JOIN` spam on `STARTUP`"""
