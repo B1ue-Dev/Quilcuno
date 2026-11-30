@@ -349,36 +349,52 @@ class PKMCommand(interactions.Extension):
         """Pokemon sprites related."""
 
         _msg: interactions.Message = message.message
+        if _msg.content is None:
+            return
 
-        if _msg.content.startswith("$shiny"):
-            ends = int(len(_msg.content) - 7)
-            msg = str(_msg.content)[-ends:].lower()
-            if msg in Pokemon.db():
-                img = f"https://play.pokemonshowdown.com/sprites/ani-shiny/{msg}.gif"
-                embed = interactions.Embed(
-                    images=[interactions.EmbedAttachment(url=img)]
-                )
-                await _msg.channel.send(embeds=embed)
+        mention = re.search(rf"<@!?{self.client.user.id}>", _msg.content)
+        if mention is None:
+            return
 
-        elif _msg.content.startswith("$hisui"):
-            ends = int(len(_msg.content) - 7)
-            msg = str(_msg.content)[-ends:].lower()
-            if f"{msg}hisui" in Pokemon.db():
-                img = f"https://play.pokemonshowdown.com/sprites/ani/{msg}-hisui.gif"
-                embed = interactions.Embed(
-                    images=[interactions.EmbedAttachment(url=img)]
-                )
-                await _msg.channel.send(embeds=embed)
+        msg = (
+            _msg.content[mention.end() :].strip().lower()
+            if mention.start() == 0
+            else ""
+        )
+        cmd, _, name = msg.partition(" ")
+        name = name.strip()
+        img = None
+        if cmd == "shiny" and name in Pokemon.db():
+            img = f"https://play.pokemonshowdown.com/sprites/ani-shiny/{name}.gif"
+        elif cmd == "hisui" and f"{name}hisui" in Pokemon.db():
+            img = f"https://play.pokemonshowdown.com/sprites/ani/{name}-hisui.gif"
+        elif msg in Pokemon.db():
+            img = f"https://play.pokemonshowdown.com/sprites/ani/{msg}.gif"
 
-        elif _msg.content.startswith("$"):
-            ends = int(len(_msg.content) - 1)
-            msg = str(_msg.content)[-ends:].lower()
-            if msg in Pokemon.db():
-                img = f"https://play.pokemonshowdown.com/sprites/ani/{msg}.gif"
-                embed = interactions.Embed(
-                    images=[interactions.EmbedAttachment(url=img)]
-                )
-                await _msg.channel.send(embeds=embed)
+        if img:
+            embed = interactions.Embed(
+                images=[interactions.EmbedAttachment(url=img)]
+            )
+            await _msg.channel.send(embeds=embed)
+            return
+
+        if msg and self.client.prefixed.get_command(cmd):
+            return
+
+        embed = interactions.Embed(
+            title="It seems like you mentioned me",
+            description="".join(
+                [
+                    "I could not help much but noticed you mentioned me.",
+                    f"You can type ``/`` and choose **{self.client.user.username}**",
+                    " to start using me. Alternatively, you can use ",
+                    "`$help` or `/help` to see a list of available ",
+                    "commands. Thank you for choosing Quilcuno.",
+                ]
+            ),
+            color=0x7CB7D3,
+        )
+        await _msg.channel.send(embeds=embed)
 
 
 def setup(client) -> None:

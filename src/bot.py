@@ -113,9 +113,9 @@ client = interactions.Client(
     sync_ext=True,
     delete_unused_application_cmds=False,
     intents=interactions.Intents.GUILDS
-    | interactions.Intents.GUILD_MESSAGES
-    | interactions.Intents.MESSAGE_CONTENT
-    | interactions.Intents.GUILD_MEMBERS,
+    | interactions.Intents.MESSAGES
+    | interactions.Intents.GUILD_MEMBERS
+    | interactions.Intents.MESSAGE_CONTENT,
     status=interactions.Status.IDLE,
     activity=interactions.Activity(
         name="$help 🦅",
@@ -195,30 +195,6 @@ async def on_disconnect() -> None:
     logging.error("Disconnected! Terminating...")
     await client.stop()
     sys.exit(1)
-
-
-@client.listen("message_create")
-async def on_bot_mentions(_msg: interactions.events.MessageCreate) -> None:
-    """Check for bot mentions."""
-    msg = _msg.message
-    if (
-        f"@{client.user.id}" in msg.content
-        or f"<@{client.user.id}>" in msg.content
-    ):
-        embed = interactions.Embed(
-            title="It seems like you mentioned me",
-            description="".join(
-                [
-                    "I could not help much but noticed you mentioned me.",
-                    f"You can type ``/`` and choose **{client.user.username}**",
-                    " to start using me. Alternatively, you can use ",
-                    "`$help` or `/help` to see a list of available ",
-                    "commands. Thank you for choosing Quilcuno.",
-                ],
-            ),
-            color=0x6AA4C1,
-        )
-        await msg.channel.send(embeds=embed)
 
 
 async def periodic_gc() -> None:
