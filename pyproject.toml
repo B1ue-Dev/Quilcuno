@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "Quilcuno"
-version = "v6.1.0"
+version = "v6.1.1"
 description = "A fun Discord Bot, written with interactions.py."
 license = "GPL-3.0-only"
 authors = ["B1ue-Dev <b1uedev@duck.com>"]
