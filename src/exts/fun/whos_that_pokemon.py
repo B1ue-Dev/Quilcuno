@@ -44,7 +44,6 @@ def _resize_pokemon_image(buf) -> Image.Image:
     with Image.open(buf) as _img:
         img = _img.convert("RGBA")
     try:
-        print(f"Image size: {img.size}")
         if img.size[1] <= 130:
             new_size = (int(img.width * 3.9), int(img.height * 3.9))
         elif img.size[1] <= 160:
@@ -402,8 +401,6 @@ class WTP(interactions.Extension):
                 corrected_pokemon: Pokemon = Pokemon.get_pokemon(
                     (pokemon_list[random.randint(0, 3)])["name"]
                 )
-                logging.info("Pokemon list: {}".format(pokemon_list))
-                logging.info("Correct Pokemon: {}".format(corrected_pokemon))
 
                 results = await generate_images(
                     corrected_pokemon, self.client.session
